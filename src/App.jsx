@@ -26,7 +26,7 @@ import Search from "./pages/Search";
 import getAllNotifications from "./hooks/getAllNotifications";
 import Notifications from "./pages/Notifications";
 import { setNotificationData } from "./redux/userSlice";
-export const serverUrl = import.meta.env.VITE_BASE_URL;
+export const serverUrl = "https://vybeclonebackend.onrender.com";
 
 function App() {
   getCurrentUser();
