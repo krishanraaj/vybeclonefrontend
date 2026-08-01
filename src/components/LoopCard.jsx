@@ -27,6 +27,8 @@ function LoopCard({ loop }) {
   const [showComment, setShowComment] = useState(false);
   const { userData } = useSelector((state) => state.user);
   const { loopData } = useSelector((state) => state.loop);
+  const { socket } = useSelector((state) => state.socket);
+
   const [message, setMessage] = useState("")
   const dispatch = useDispatch();
   const commentRef = useRef();
@@ -137,6 +139,37 @@ function LoopCard({ loop }) {
       document.removeEventListener("mousedown", handleClickOutside);
     }
   }, [showComment]);
+
+
+ useEffect(() => {
+  const handleLikeLoop = (updatedData) => {
+    const updatedLoops = loopData.map((loop) =>
+      loop._id === updatedData.loopId
+        ? { ...loop, likes: updatedData.likes }
+        : loop
+    );
+
+    dispatch(setLoopData(updatedLoops));
+  };
+
+  const handleCommentedLoop = (updatedData) => {
+    const updatedLoops = loopData.map((loop) =>
+      loop._id === updatedData.loopId
+        ? { ...loop, comments: updatedData.comments }
+        : loop
+    );
+
+    dispatch(setLoopData(updatedLoops));
+  };
+
+  socket?.on("likeLoop", handleLikeLoop);
+  socket?.on("commentedLoop", handleCommentedLoop);
+
+  return () => {
+    socket?.off("likeLoop", handleLikeLoop);
+    socket?.off("commentedLoop", handleCommentedLoop);
+  };
+}, [socket, loopData, dispatch]);
 
   return (
     <div

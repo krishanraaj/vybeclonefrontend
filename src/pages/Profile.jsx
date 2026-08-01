@@ -9,6 +9,7 @@ import dp from "../assets/db.webp";
 import Nav from "../components/Nav";
 import FollowButton from "../components/FollowButton";
 import Post from "../components/Post";
+import { setSelectedUser } from "../redux/messageSlice";
 
 function Profile() {
   const { userName } = useParams();
@@ -159,7 +160,9 @@ function Profile() {
               targetUserId={profileData?._id}
               onFollowChange={handleProfile}
             />
-            <button className="px-2.5 min-w-37.5 py-1.25 h-10 bg-white cursor-pointer rounded-2xl">
+            <button className="px-2.5 min-w-37.5 py-1.25 h-10 bg-white cursor-pointer rounded-2xl" onClick={() => {dispatch(setSelectedUser(profileData))
+              navigate("/messageArea")
+            }}>
               Message
             </button>
           </>

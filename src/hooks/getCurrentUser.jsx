@@ -3,6 +3,7 @@ import React, { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { setFollowing, setUserData } from "../redux/userSlice";
 import { serverUrl } from "../App";
+import { setCurrentUserStory } from "../redux/storySlice";
 
 function getCurrentUser() {
 
@@ -19,7 +20,8 @@ function getCurrentUser() {
         );
 
         dispatch(setUserData(result.data));
-        dispatch(setFollowing(result.data.following))
+        dispatch(setCurrentUserStory(result.data.story))
+
 
       } catch (error) {
         console.log(error);

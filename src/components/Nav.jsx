@@ -15,7 +15,7 @@ function Nav() {
       <div>
         <GoHomeFill className="text-white cursor-pointer w-6.25 h-6.25"/>
       </div>
-      <div>
+      <div onClick={()=>navigate("/search")}>
         <FiSearch className="text-white cursor-pointer w-6.25 h-6.25"/>
       </div>
       <div onClick={()=>navigate("/upload")}>

@@ -18,7 +18,7 @@ function Loops() {
           className="text-white cursor-pointer w-6.25 h-6.25"
           onClick={() => navigate(`/`)}
         />
-        <h1 className="text-white text-[20px] font-semibold">Loops</h1>
+        <h1 className="text-white text-[20px] font-semibold">Reels</h1>
       </div>
 
       <div className="h-screen overflow-y-scroll snap-y snap-mandatory scrollbar-hide">

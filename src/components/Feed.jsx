@@ -5,11 +5,15 @@ import StoryDp from "./StoryDp.jsx";
 import Nav from "./Nav.jsx";
 import { useSelector } from "react-redux";
 import Post from "./Post.jsx";
+import { BiMessageAltDetail } from "react-icons/bi";
+import { useNavigate } from "react-router-dom";
 
 function Feed() {
   const { postData } = useSelector((state) => state.post);
-  const { userData } = useSelector((state) => state.user);
-  const { storyList } = useSelector((state) => state.story);
+  const { userData, notificationData } = useSelector((state) => state.user);
+  const { storyList, currentUserStory } = useSelector((state) => state.story);
+
+  const navigate = useNavigate()
 
   // console.log(storyList);
 
@@ -18,7 +22,16 @@ function Feed() {
 
       <div className="w-full h-25 flex items-center justify-between p-5 lg:hidden">
         <img src={logo} alt="logo" className="w-20" />
-        <FaRegHeart className="text-white w-6 h-6" />
+        <div className="flex items-center gap-2.5">
+        <div className="relative" onClick={() => navigate("/notifications")}>
+                  <FaRegHeart className="text-white w-6 h-6" />
+                  {notificationData.length > 0 && notificationData.some((noti) => 
+                  noti.isRead === false
+                  ) && (<div className="w-2.5 h-2.5 bg-blue-600 rounded-full absolute top-0 -right-1.25"></div>)}
+                  
+                </div>
+        <BiMessageAltDetail className="text-white w-6 h-6" onClick={()=>navigate("/messages")}/>
+        </div>
       </div>
 
       <div className="flex w-full justify-start overflow-x-auto items-center gap-2.5 p-5">
@@ -26,7 +39,7 @@ function Feed() {
         <StoryDp
           userName="Your Story"
           ProfileImage={userData?.profileImage}
-          story={userData.story}
+          story={currentUserStory}
         />
 
         {storyList?.map((story) => (

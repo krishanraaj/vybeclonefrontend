@@ -4,7 +4,7 @@ import SignUp from "./pages/SignUp";
 import SignIn from "./pages/SignIn";
 import ForgotPassword from "./pages/ForgotPassword";
 import Home from "./pages/Home";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import getCurrentUser from "./hooks/getCurrentUser";
 import getSuggestedUsers from "./hooks/getSuggestedUsers";
 import Profile from "./pages/Profile";
@@ -15,6 +15,17 @@ import Loops from "./pages/Loops";
 import getAllLoops from "./hooks/getAllLoops";
 import Story from "./pages/Story";
 import getAllStories from "./hooks/getAllStories";
+import Messages from "./pages/Messages";
+import MessageArea from "./pages/MessageArea";
+import { useEffect } from "react";
+import { io } from "socket.io-client";
+import { setOnlineUsers, setSocket } from "./redux/socketSlice";
+import getFollowingList from "./hooks/getFollowingList";
+import getPrevChatUsers from "./hooks/getPrevChatUsers";
+import Search from "./pages/Search";
+import getAllNotifications from "./hooks/getAllNotifications";
+import Notifications from "./pages/Notifications";
+import { setNotificationData } from "./redux/userSlice";
 export const serverUrl = import.meta.env.VITE_BASE_URL;
 
 function App() {
@@ -23,7 +34,42 @@ function App() {
   getAllPost();
   getAllLoops();
   getAllStories();
-  const { userData } = useSelector((state) => state.user);
+  getFollowingList();
+  getPrevChatUsers();
+  getAllNotifications()
+  const { userData, notificationData } = useSelector((state) => state.user);
+  const { socket } = useSelector((state) => state.socket);
+  const dispatch = useDispatch()
+
+  useEffect(() => {
+    if(userData) {
+      const socketIo = io(serverUrl, {
+        query: {
+          userId:userData._id
+        }
+      })
+      dispatch(setSocket(socketIo))
+
+      socketIo.on('getOnlineUsers',(users) => {
+        dispatch(setOnlineUsers(users))
+        // console.log(users)
+      })
+
+      return () => socketIo.close()
+    } else {
+      if(socket) {
+        socket.close()
+        dispatch(setSocket(null))
+      }
+    }
+  },[userData])
+
+  
+    socket?.on("newNotification",(noti) => {
+      dispatch(setNotificationData([...notificationData,noti]))
+    })
+  
+
   return (
     <Routes>
       <Route
@@ -59,8 +105,28 @@ function App() {
       />
 
       <Route
+        path="/messages"
+        element={userData ? <Messages /> : <Navigate to={"/signin"} />}
+      />
+
+      <Route
+        path="/messageArea"
+        element={userData ? <MessageArea /> : <Navigate to={"/signin"} />}
+      />
+
+      <Route
+        path="/notifications"
+        element={userData ? <Notifications /> : <Navigate to={"/signin"} />}
+      />
+
+      <Route
         path="/upload"
         element={userData ? <Upload /> : <Navigate to={"/signin"} />}
+      />
+
+      <Route
+        path="/search"
+        element={userData ? <Search /> : <Navigate to={"/signin"} />}
       />
 
       <Route
